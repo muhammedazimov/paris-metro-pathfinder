@@ -129,4 +129,4 @@ paris-metro-pathfinder/
 
 ## 👨‍💻 Geliştirici (Developer)
 
-*   **Muhammed Azim** - [GitHub Profil](https://github.com/muhammedazimov)
+*   **Muhammed Azimov** - [GitHub Profil](https://github.com/muhammedazimov)
