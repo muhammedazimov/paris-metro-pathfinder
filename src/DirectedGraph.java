@@ -126,68 +126,98 @@ public class DirectedGraph<S, I> {
         return null; // Return null if the vertex with the specified stopName is not found
     }
 
+    private static class DijkstraNode implements Comparable<DijkstraNode> {
+        final Vertex vertex;
+        final int distance;
+
+        DijkstraNode(Vertex vertex, int distance) {
+            this.vertex = vertex;
+            this.distance = distance;
+        }
+
+        @Override
+        public int compareTo(DijkstraNode other) {
+            return Integer.compare(this.distance, other.distance);
+        }
+    }
+
     public static void minimumTimeAlgorithm(DirectedGraph graph, String startVertex, String endVertex) {
-        // Create a priority queue based on arrival time to prioritize vertices with lower arrival times
-        PriorityQueue<Vertex> priorityQueue = new PriorityQueue<>(Comparator.comparingInt(v -> (int) v.getArrivalTime()));
-
-        // Find the starting vertex in the graph
         Vertex start = graph.containsVertexByValue(startVertex);
-        Vertex currentVertex;
+        Vertex end = graph.containsVertexByValue(endVertex);
 
-        // Check if the start vertex is found in the graph
         if (start == null) {
             System.out.println("Start vertex not found in the graph.");
             return;
         }
-        // Set the arrival time of the start vertex to 0
-        start.setArrivalTime(0);
-
-        // Add the start vertex to the priority queue
-        priorityQueue.add(start);
-
-        // Perform Dijkstra's algorithm
-        while (!priorityQueue.isEmpty()) {
-            // Retrieve the vertex with the minimum arrival time from the priority queue
-            currentVertex = priorityQueue.poll();
-
-            // Iterate through the edges of the current vertex
-            for (int i = 1; i <= currentVertex.getEdges().getLength(); i++) {
-                Edge edge = (Edge) currentVertex.getEdges().getEntry(i);
-                Vertex neighbor = edge.getDestination();
-
-                // Calculate the new distance from the start vertex to the neighbor through the current vertex
-                int newDistance = (int) currentVertex.getArrivalTime() + edge.getWeight();
-
-                // Update the arrival time and parent of the neighbor if a shorter path is found
-                if (newDistance < (int) neighbor.getArrivalTime()) {
-                    neighbor.setArrivalTime(newDistance);
-                    neighbor.setParent(currentVertex);
-                    priorityQueue.add(neighbor);
-                }
-            }
-        }
-
-        // Print the shortest path from start to end, if the test flag is not set
-        if (!Main.testFlag) {
-            printShortestPath(graph, startVertex, endVertex);
-        }
-    }
-
-    public static void printShortestPath(DirectedGraph graph, String startVertex, String endVertex) {
-        Vertex end = graph.containsVertexByValue(endVertex);
         if (end == null) {
             System.out.println("End vertex not found in the graph.");
             return;
         }
+
+        Map<Vertex, Integer> distances = new HashMap<>();
+        Map<Vertex, Vertex> parents = new HashMap<>();
+        for (Object obj : graph.vertices()) {
+            distances.put((Vertex) obj, Integer.MAX_VALUE);
+        }
+        distances.put(start, 0);
+
+        PriorityQueue<DijkstraNode> priorityQueue = new PriorityQueue<>();
+        priorityQueue.add(new DijkstraNode(start, 0));
+
+        while (!priorityQueue.isEmpty()) {
+            DijkstraNode current = priorityQueue.poll();
+            Vertex currentVertex = current.vertex;
+
+            if (current.distance > distances.getOrDefault(currentVertex, Integer.MAX_VALUE)) {
+                continue;
+            }
+            if (currentVertex.equals(end)) {
+                break;
+            }
+
+            for (int i = 1; i <= currentVertex.getEdges().getLength(); i++) {
+                Edge edge = (Edge) currentVertex.getEdges().getEntry(i);
+                Vertex neighbor = edge.getDestination();
+
+                int newDistance = current.distance + edge.getWeight();
+                if (newDistance < distances.getOrDefault(neighbor, Integer.MAX_VALUE)) {
+                    distances.put(neighbor, newDistance);
+                    parents.put(neighbor, currentVertex);
+                    priorityQueue.add(new DijkstraNode(neighbor, newDistance));
+                }
+            }
+        }
+
+        if (!Main.testFlag) {
+            printShortestPath(startVertex, endVertex, start, end, distances, parents);
+        }
+    }
+
+    private static void printShortestPath(String startVertex, String endVertex, Vertex start, Vertex end,
+            Map<Vertex, Integer> distances, Map<Vertex, Vertex> parents) {
+        int totalDistance = distances.getOrDefault(end, Integer.MAX_VALUE);
+        if (totalDistance == Integer.MAX_VALUE) {
+            System.out.println("There is no connection between " + startVertex + " and " + endVertex + ".");
+            return;
+        }
+
+        if (start.equals(end)) {
+            System.out.println("Shortest path from " + startVertex + " to " + endVertex + ":");
+            System.out.println(startVertex + " (0 Stations)");
+            System.out.println("Total Arrival Time: 0 minutes");
+            return;
+        }
+
         Stack<String> path = new Stack<>();
         Stack<String> lines = new Stack<>();
         Vertex current = end;
         while (current != null) {
             path.push((String) current.getStopName());
-            if (current.getParent() != null) {
-                lines.push((String) current.getParent().getRouteShortName());
+            Vertex parent = parents.get(current);
+            if (parent != null) {
+                lines.push((String) parent.getRouteShortName());
             }
-            current = current.getParent();
+            current = parent;
         }
         System.out.println("Shortest path from " + startVertex + " to " + endVertex + ":");
         String prevLine = null;
@@ -212,26 +242,20 @@ public class DirectedGraph<S, I> {
                             System.out.print("Line: " + line + " \n" + stop + " (" + countStops + " Stations)");
                             startStop = stop;
                         }
-
-
                     }
                 }
                 prevStop = stop;
                 if ((prevLine != null) && !prevLine.equals(line)) {
                     System.out.println("Line: " + line);
                     System.out.print(prevStop);
-
                 }
                 prevLine = line;
-
-
             } else {
                 System.out.println(" -> " + stop + " (" + countStops + " Stations)");
             }
         }
 
-        System.out.println("Total Arrival Time: " + (int) end.getArrivalTime() / 60 + " minutes");
-
+        System.out.println("Total Arrival Time: " + (totalDistance / 60) + " minutes");
     }
 
 
