@@ -178,47 +178,28 @@ public class Main {
         DirectedGraph stopGraph = new DirectedGraph<>();
         int i = 1;
 
-        try {
-            while (i <= stopDatas.getLength()) {
-                try {
-                    if (stopDatas.getEntry(i + 5).equals(stopDatas.getEntry(i + 13))) {
-                        while (stopDatas.getEntry(i + 5).equals(stopDatas.getEntry(i + 13))) {// while stops are on the
-                                                                                              // same line
-                            // stopID stopName arrivalTime stopSequence directionID routeShortName
-                            // routeLongName routeType
-                            Vertex v1 = new Vertex(Integer.parseInt(stopDatas.getEntry(i)), stopDatas.getEntry(i + 1),
-                                    Integer.parseInt(stopDatas.getEntry(i + 2)),
-                                    Integer.parseInt(stopDatas.getEntry(i + 3)),
-                                    Integer.parseInt(stopDatas.getEntry(i + 4)), stopDatas.getEntry(i + 5),
-                                    stopDatas.getEntry(i + 6), Integer.parseInt(stopDatas.getEntry(i + 7)));
-                            Vertex v2 = new Vertex(Integer.parseInt(stopDatas.getEntry(i + 8)),
-                                    stopDatas.getEntry(i + 9), Integer.parseInt(stopDatas.getEntry(i + 10)),
-                                    Integer.parseInt(stopDatas.getEntry(i + 11)),
-                                    Integer.parseInt(stopDatas.getEntry(i + 12)), stopDatas.getEntry(i + 13),
-                                    stopDatas.getEntry(i + 14), Integer.parseInt(stopDatas.getEntry(i + 15)));
-                            stopGraph.addVertex(v1, v2);
-                            i += 8;
-                        }
-                    } else {
-                        i += 8;
+        while (i + 15 <= stopDatas.getLength()) {
+            boolean sameRoute = stopDatas.getEntry(i + 5).equals(stopDatas.getEntry(i + 13));
+            boolean sameDirection = stopDatas.getEntry(i + 4).equals(stopDatas.getEntry(i + 12));
+            int seq1 = Integer.parseInt(stopDatas.getEntry(i + 3));
+            int seq2 = Integer.parseInt(stopDatas.getEntry(i + 11));
 
-                    }
-                } catch (Exception IndexOutOfBoundsException) {
-                    Vertex v1 = new Vertex(Integer.parseInt(stopDatas.getEntry(i - 8)), stopDatas.getEntry(i - 7),
-                            Integer.parseInt(stopDatas.getEntry(i - 6)), Integer.parseInt(stopDatas.getEntry(i - 5)),
-                            Integer.parseInt(stopDatas.getEntry(i - 4)), stopDatas.getEntry(i - 3),
-                            stopDatas.getEntry(i - 2), Integer.parseInt(stopDatas.getEntry(i - 1)));
-                    Vertex v2 = new Vertex(Integer.parseInt(stopDatas.getEntry(i)), stopDatas.getEntry(i + 1),
-                            Integer.parseInt(stopDatas.getEntry(i + 2)), Integer.parseInt(stopDatas.getEntry(i + 3)),
-                            Integer.parseInt(stopDatas.getEntry(i + 4)), stopDatas.getEntry(i + 5),
-                            stopDatas.getEntry(i + 6), Integer.parseInt(stopDatas.getEntry(i + 7)));
-                    stopGraph.addVertex(v1, v2);
-                    i += 8;
-                }
-
+            if (sameRoute && sameDirection && seq2 == seq1 + 1) {
+                // stopID stopName arrivalTime stopSequence directionID routeShortName
+                // routeLongName routeType
+                Vertex v1 = new Vertex(Integer.parseInt(stopDatas.getEntry(i)), stopDatas.getEntry(i + 1),
+                        Integer.parseInt(stopDatas.getEntry(i + 2)),
+                        seq1,
+                        Integer.parseInt(stopDatas.getEntry(i + 4)), stopDatas.getEntry(i + 5),
+                        stopDatas.getEntry(i + 6), Integer.parseInt(stopDatas.getEntry(i + 7)));
+                Vertex v2 = new Vertex(Integer.parseInt(stopDatas.getEntry(i + 8)),
+                        stopDatas.getEntry(i + 9), Integer.parseInt(stopDatas.getEntry(i + 10)),
+                        seq2,
+                        Integer.parseInt(stopDatas.getEntry(i + 12)), stopDatas.getEntry(i + 13),
+                        stopDatas.getEntry(i + 14), Integer.parseInt(stopDatas.getEntry(i + 15)));
+                stopGraph.addVertex(v1, v2);
             }
-        } catch (Exception IndexOutOfBoundsException) {
-            System.out.println("Index out of bounds exception");
+            i += 8;
         }
         return stopGraph;
 
