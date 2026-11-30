@@ -1,13 +1,24 @@
 
 public class Edge {
+	public enum EdgeType {
+		METRO,
+		TRANSFER
+	}
+
 	private Vertex source;
 	private Vertex destination;
 	private int weight;
+	private EdgeType type;
 
 	public Edge(Vertex source, Vertex destination, int weight) {
+		this(source, destination, weight, EdgeType.METRO);
+	}
+
+	public Edge(Vertex source, Vertex destination, int weight, EdgeType type) {
 		this.source = source;
 		this.destination = destination;
 		this.weight = weight;
+		this.type = type != null ? type : EdgeType.METRO;
 	}
 
 	public Vertex getSource() {
@@ -32,6 +43,10 @@ public class Edge {
 
 	public void setWeight(int weight) {
 		this.weight = weight;
+	}
+
+	public EdgeType getType() {
+		return type;
 	}
 
 }
