@@ -8,11 +8,21 @@ public class Main {
     static boolean testFlag;
 
     public static void main(String[] args) {
+        String csvPath = (args.length > 0 && !args[0].trim().isEmpty())
+                ? args[0].trim()
+                : "Paris_RER_Metro_v2.csv";
+        File csvFile = new File(csvPath);
+        if (!csvFile.exists() || !csvFile.isFile() || !csvFile.canRead()) {
+            System.out.println("Error: Dataset file not found or not readable: " + csvPath);
+            return;
+        }
+        System.out.println("Using dataset: " + csvPath);
+        boolean isParisDataset = csvFile.getName().equals("Paris_RER_Metro_v2.csv");
 
         // Creating Alist for storing datas
         ListInterface<String> stopDatas = new AList<>();
         try {
-            Scanner scanner = new Scanner(new File("Paris_RER_Metro_v2.csv"));// Reading file
+            Scanner scanner = new Scanner(csvFile, "UTF-8");// Reading file
             boolean flag = false;
             while (scanner.hasNextLine()) {
                 String line = scanner.nextLine();
@@ -31,78 +41,82 @@ public class Main {
             scanner.close(); // Close File
         } catch (IOException e) {
             System.out.println("File Not Found!   " + e.getMessage());
-
+            return;
         }
-        // Creating AList for storing datas from test.csv
-        ListInterface<String> testList = new AList<>();
-        try {
-            Scanner scanner = new Scanner(new File("Test100.csv"));// Reading file
-            boolean flag = false;
-            while (scanner.hasNextLine()) {
-                String line = scanner.nextLine();
 
-                String[] splitByComa = line.split(",");// Split by "," in file
-
-                if (flag) {
-                    for (String s : splitByComa) {
-                        testList.add(s); // Adding data from file
-                    }
-                }
-                flag = true;
-
-            }
-
-            scanner.close(); // Close File
-        } catch (IOException e) {
-            System.out.println("File Not Found!   " + e.getMessage());
-
-        }
         DirectedGraph stopGraph = toFillGraph(stopDatas);
-        String testOrigin;
-        String testDestination;
-        String testPerefer;
-        int totalQueryCount = 0;
-        int validQueryCount = 0;
-        int invalidQueryCount = 0;
-        // Starting time for calculating every datas to search in algorithm
-        double start = System.currentTimeMillis();
-        for (int j = 1; j <= testList.getLength(); j += 3) {
-            totalQueryCount++;
-            testOrigin = testList.getEntry(j);
-            testDestination = testList.getEntry(j + 1);
-            testPerefer = testList.getEntry(j + 2);
-            if (!stopGraph.contains(testOrigin) || !stopGraph.contains(testDestination)
-                    || (!testPerefer.equals("1") && !testPerefer.equals("0"))) {
-                invalidQueryCount++;
-                continue;
-            }
-            validQueryCount++;
-            if (testPerefer.equals("1")) {
-                testFlag = true;
-                DirectedGraph.minimumTimeAlgorithm(stopGraph, testOrigin, testDestination);// minimum Time Algorithm
-            } else {
-                testFlag = true;
-                // fewer stop algorithm
-                stopGraph.fewerStopsAlgorithm(stopGraph.containsVertexByValue(testOrigin),
-                        stopGraph.containsVertexByValue(testDestination));
-            }
 
+        final String ANSI_RESET = "\u001B[0m";
+        if (isParisDataset) {
+            // Creating AList for storing datas from test.csv
+            ListInterface<String> testList = new AList<>();
+            try {
+                Scanner scanner = new Scanner(new File("Test100.csv"), "UTF-8");// Reading file
+                boolean flag = false;
+                while (scanner.hasNextLine()) {
+                    String line = scanner.nextLine();
+
+                    String[] splitByComa = line.split(",");// Split by "," in file
+
+                    if (flag) {
+                        for (String s : splitByComa) {
+                            testList.add(s); // Adding data from file
+                        }
+                    }
+                    flag = true;
+
+                }
+
+                scanner.close(); // Close File
+            } catch (IOException e) {
+                System.out.println("File Not Found!   " + e.getMessage());
+
+            }
+            String testOrigin;
+            String testDestination;
+            String testPerefer;
+            int totalQueryCount = 0;
+            int validQueryCount = 0;
+            int invalidQueryCount = 0;
+            // Starting time for calculating every datas to search in algorithm
+            double start = System.currentTimeMillis();
+            for (int j = 1; j <= testList.getLength(); j += 3) {
+                totalQueryCount++;
+                testOrigin = testList.getEntry(j);
+                testDestination = testList.getEntry(j + 1);
+                testPerefer = testList.getEntry(j + 2);
+                if (!stopGraph.contains(testOrigin) || !stopGraph.contains(testDestination)
+                        || (!testPerefer.equals("1") && !testPerefer.equals("0"))) {
+                    invalidQueryCount++;
+                    continue;
+                }
+                validQueryCount++;
+                if (testPerefer.equals("1")) {
+                    testFlag = true;
+                    DirectedGraph.minimumTimeAlgorithm(stopGraph, testOrigin, testDestination);// minimum Time Algorithm
+                } else {
+                    testFlag = true;
+                    // fewer stop algorithm
+                    stopGraph.fewerStopsAlgorithm(stopGraph.containsVertexByValue(testOrigin),
+                            stopGraph.containsVertexByValue(testDestination));
+                }
+
+            }
+            // Ending time
+            double end = System.currentTimeMillis();
+
+            double total = (end - start) / 1000.0;// calculate total time
+            double average = validQueryCount > 0 ? total / validQueryCount : 0.0;// calculate average time per valid query
+            String ANSI_RED = "\u001B[31m";// red color
+            String color = ANSI_RED + average + ANSI_RESET;// add color to string
+
+            System.out.println("Total queries: " + totalQueryCount);
+            System.out.println("Valid queries: " + validQueryCount);
+            System.out.println("Invalid queries: " + invalidQueryCount);
+            System.out.println("Total time: " + total + " seconds");
+            System.out.println("Average time: " + color + " seconds");
+            System.out.println();
         }
-        // Ending time
-        double end = System.currentTimeMillis();
-
-        double total = (end - start) / 1000.0;// calculate total time
-        double average = validQueryCount > 0 ? total / validQueryCount : 0.0;// calculate average time per valid query
-        String ANSI_RED = "\u001B[31m";// red color
-        String ANSI_RESET = "\u001B[0m";// reset color
-        String color = ANSI_RED + average + ANSI_RESET;// add color to string
-
-        System.out.println("Total queries: " + totalQueryCount);
-        System.out.println("Valid queries: " + validQueryCount);
-        System.out.println("Invalid queries: " + invalidQueryCount);
-        System.out.println("Total time: " + total + " seconds");
-        System.out.println("Average time: " + color + " seconds");
-        System.out.println();
         testFlag = false;
         // Take input from user for minimum time or fewer stops
         // Take input from user for minimum time or fewer stops

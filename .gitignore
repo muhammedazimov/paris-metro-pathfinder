@@ -40,3 +40,12 @@ bin/
 ### Misc ###
 walk_edges.txt
 package-lock.json
+
+### Python ###
+__pycache__/
+*.py[cod]
+.venv/
+
+### Local GTFS datasets ###
+/datasets/istanbul/raw/
+/datasets/istanbul/processed/
